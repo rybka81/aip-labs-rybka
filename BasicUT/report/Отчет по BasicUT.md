@@ -23,4 +23,4 @@ Running 13 tests...
 [PASS] TestMassNegativeInput
 Results: 13 passed, 0 failed
 
-![Скриншот тестов](images/tests.png)
+![Скриншот тестов](https://raw.githubusercontent.com/rybka81/aip-labs-rybka/main/BasicUT/report/images/tests.png)
