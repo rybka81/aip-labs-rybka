@@ -2,6 +2,15 @@ cmake_minimum_required(VERSION 3.10)
 
 project(EnvironmentTest)
 
+# Задаем стандарт C++17
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Для MSVC добавляем флаг, чтобы __cplusplus работал корректно
+if(MSVC)
+    add_compile_options(/Zc:__cplusplus)
+endif()
+
 set(EnvironmentTest_SRC
     src/main.cpp
 )
