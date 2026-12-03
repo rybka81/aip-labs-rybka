@@ -1,6 +1,7 @@
+#include <iostream>
 
-
-int main(int argc, char* argv[])
+int main()
 {
+    std::cout << "Benchmark app" << std::endl;
     return 0;
 }

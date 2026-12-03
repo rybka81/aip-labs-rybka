@@ -1,19 +1,20 @@
 #pragma once
-
+#include <string>
 #include <chrono>
+#include <iostream>
 
 namespace NBenchmark
 {
 
 class CTimer
 {
-    public:
-        CTimer();
+public:
+    CTimer(const std::string& label);
+    ~CTimer();
 
-        ~CTimer();
-
-    private:
-        std::chrono::high_resolution_clock::time_point m_startTime;
+private:
+    std::string m_label;
+    std::chrono::steady_clock::time_point m_startTime;
 };
 
-} // namespace NBenchmark
+}

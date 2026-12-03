@@ -1,180 +1,147 @@
 #include <iostream>
-#include <functional>
-#include <random>
-#include <string>
 #include <vector>
+#include <string>
+#include <chrono>
+#include <algorithm>
+#include <random>
+#include <functional>
+#include "Sorting.h"
+#include "Timer.h"
 
-#include "../src/Timer.h"
-#include "../src/Sorting.h"
-
-std::vector<int> GenerateIntVector(size_t size, int minVal, int maxVal)
-{
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_int_distribution<> dist(minVal, maxVal);
-
-    std::vector<int> result(size);
-    for (auto& val : result)
-    {
-        val = dist(gen);
-    }
-
-    return result;
+// Определяем глобальные счетчики
+namespace NBenchmark {
+    size_t g_comparisons = 0;
+    size_t g_swaps = 0;
 }
 
-std::vector<double> GenerateDoubleVector(size_t size, double minVal, double maxVal)
-{
+// --- Генераторы данных ---
+std::vector<int> GenerateRandomVector(size_t size) {
+    std::vector<int> vec(size);
     std::random_device rd;
     std::mt19937 gen(rd());
-    std::uniform_real_distribution<> dist(minVal, maxVal);
-
-    std::vector<double> result(size);
-    for (auto& val : result)
-    {
-        val = dist(gen);
-    }
-
-    return result;
+    std::uniform_int_distribution<> dist(0, 100000);
+    for (auto& v : vec) v = dist(gen);
+    return vec;
 }
 
-std::vector<std::string> GenerateStringVector(size_t size, int minStringSize, int maxStringSize)
-{
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_int_distribution<> len_dist(minStringSize, maxStringSize);
-    std::uniform_int_distribution<> char_dist(97, 122);
+std::vector<int> GenerateSortedVector(size_t size) {
+    auto vec = GenerateRandomVector(size);
+    std::sort(vec.begin(), vec.end());
+    return vec;
+}
 
-    std::vector<std::string> result(size);
-    for (auto& str : result)
-    {
-        size_t len = len_dist(gen);
-        str.resize(len);
-        for (auto& c : str)
-        {
-            c = char_dist(gen);
+std::vector<int> GenerateReverseSortedVector(size_t size) {
+    auto vec = GenerateSortedVector(size);
+    std::reverse(vec.begin(), vec.end());
+    return vec;
+}
+
+std::vector<int> GenerateAlmostSortedVector(size_t size) {
+    auto vec = GenerateSortedVector(size);
+    if (size > 10) {
+        std::random_device rd;
+        std::mt19937 gen(rd());
+        std::uniform_int_distribution<> dist(0, size - 1);
+        // Меняем местами ~1% элементов
+        for (size_t i = 0; i < size / 100; ++i) {
+            std::swap(vec[dist(gen)], vec[dist(gen)]);
         }
     }
-
-    return result;
+    return vec;
 }
 
-class CTestCase
-{
+// --- Фикстура ---
+class CFixture {
 public:
-    explicit CTestCase(const std::string& name, std::function<int()> test) :
-        m_name(name),
-        m_test(std::move(test))
-    {
+    void AddTest(const std::string& name, std::function<int()> test) {
+        tests.push_back({name, test});
     }
 
-    const std::string& GetName() const
-    {
-        return m_name;
-    }
-
-    int operator()() const
-    {
-        return m_test();
-    }
-
-private:
-    const std::string m_name;
-    const std::function<int()> m_test;
-};
-
-
-class CFixture
-{
-public:
-    void AddTest(const CTestCase& test)
-    {
-        m_tests.emplace_back(std::move(test));
-    }
-
-    void Run()
-    {
-        std::cout << "Running " << m_tests.size() << " tests..." << std::endl;
-
-        for (const auto& test : m_tests)
-        {
-            try
-            {
-                std::cout << "--------------------------------" << std::endl;
-                std::cout << "Test " << test.GetName() << std::endl;
-                std::cout << "--------------------------------" << std::endl;
-                const auto result = test();
-                if (result == 0)
-                {
-                    m_passed++;
-                    std::cout << "[PASS] Test " << test.GetName() << std::endl;
-                }
-                else
-                {
-                    m_failed++;
-                    std::cout << "[FAIL] Test " << test.GetName() << ": " << result << std::endl;
-                }
-            }
-            catch (const std::exception& e)
-            {
-                m_failed++;
-                std::cout << "[FAIL] Test " << test.GetName() << ": " << e.what() << std::endl;
+    void Run() {
+        std::cout << "Running " << tests.size() << " tests...\n";
+        int passed = 0, failed = 0;
+        for (auto& test : tests) {
+            if (test.second() == 0) {
+                std::cout << "[PASS] " << test.first << "\n";
+                passed++;
+            } else {
+                std::cout << "[FAIL] " << test.first << "\n";
+                failed++;
             }
         }
-
-        std::cout << "Results: " << m_passed << " passed, " << m_failed << " failed\n";
+        std::cout << "Results: " << passed << " passed, " << failed << " failed\n";
+        if (failed > 0) exit(1);
     }
-
 private:
-    std::vector<CTestCase> m_tests;
-    int m_passed = 0;
-    int m_failed = 0;
+    std::vector<std::pair<std::string, std::function<int()>>> tests;
 };
 
-int SortIntVector(size_t size, int minVal, int maxVal)
-{
-    {
-        auto vec = GenerateIntVector(size, minVal, maxVal);
-        NBenchmark::CTimer timer;
-        NBenchmark::BubbleSortClassic(vec);
-    }
+// --- Тестовые функции ---
+int TestBubbleClassic() {
+    auto data = GenerateRandomVector(1000);
+    { NBenchmark::CTimer t("BubbleSortClassic"); NBenchmark::BubbleSortClassic(data); }
+    return std::is_sorted(data.begin(), data.end()) ? 0 : 1;
+}
 
-    {
-        auto vec = GenerateIntVector(size, minVal, maxVal);
-        NBenchmark::CTimer timer;
-        NBenchmark::StdSort(vec);
-    }
+int TestBubbleOptimized() {
+    auto data = GenerateRandomVector(1000);
+    { NBenchmark::CTimer t("BubbleSortOptimized"); NBenchmark::BubbleSortOptimized(data); }
+    return std::is_sorted(data.begin(), data.end()) ? 0 : 1;
+}
 
+int TestInsertion() {
+    auto data = GenerateRandomVector(1000);
+    { NBenchmark::CTimer t("InsertionSort"); NBenchmark::InsertionSort(data); }
+    return std::is_sorted(data.begin(), data.end()) ? 0 : 1;
+}
+
+int TestSelection() {
+    auto data = GenerateRandomVector(1000);
+    { NBenchmark::CTimer t("SelectionSort"); NBenchmark::SelectionSort(data); }
+    return std::is_sorted(data.begin(), data.end()) ? 0 : 1;
+}
+
+int TestStdSort() {
+    auto data = GenerateRandomVector(1000);
+    { NBenchmark::CTimer t("StdSort"); NBenchmark::StdSort(data); }
+    return std::is_sorted(data.begin(), data.end()) ? 0 : 1;
+}
+
+// Тесты на разных данных (размер 4000, для наглядности)
+int TestSortedData() {
+    auto data = GenerateSortedVector(4000);
+    { NBenchmark::CTimer t("Sorted_BubbleOptimized"); NBenchmark::BubbleSortOptimized(data); }
+    { NBenchmark::CTimer t("Sorted_Insertion"); NBenchmark::InsertionSort(data); }
+    { NBenchmark::CTimer t("Sorted_Selection"); NBenchmark::SelectionSort(data); }
     return 0;
 }
 
-int Test1()
-{
-    return SortIntVector(1000, 0, 1000);
+int TestReverseData() {
+    auto data = GenerateReverseSortedVector(4000);
+    { NBenchmark::CTimer t("Reverse_BubbleOptimized"); NBenchmark::BubbleSortOptimized(data); }
+    { NBenchmark::CTimer t("Reverse_Insertion"); NBenchmark::InsertionSort(data); }
+    { NBenchmark::CTimer t("Reverse_Selection"); NBenchmark::SelectionSort(data); }
+    return 0;
 }
 
-int Test2()
-{
-    return SortIntVector(5000, 0, 1000);
+int TestAlmostSortedData() {
+    auto data = GenerateAlmostSortedVector(4000);
+    { NBenchmark::CTimer t("AlmostSorted_BubbleOptimized"); NBenchmark::BubbleSortOptimized(data); }
+    { NBenchmark::CTimer t("AlmostSorted_Insertion"); NBenchmark::InsertionSort(data); }
+    { NBenchmark::CTimer t("AlmostSorted_Selection"); NBenchmark::SelectionSort(data); }
+    return 0;
 }
 
-int Test3()
-{
-    return SortIntVector(100, 10'000'000, 100'000'000);
-}
-
-// #1 Поддержать тестовые случаи для std::string
-// #2 Найти модификацию BubbleSort, которая поможет снизить сложность исходного алгоритма и добавить ее в тесты
-// #3 Использовать сортировку другого класса. Например, вставками
-// #4 сохранять результаты тестов в файл (опционально)
-int main()
-{
+int main() {
     CFixture f;
-
-    f.AddTest(CTestCase("Test1 (size: 1000, minVal: 0, maxVal: 1000)", Test1));
-    f.AddTest(CTestCase("Test2 (size: 5000, minVal: 0, maxVal: 1000)", Test2));
-    f.AddTest(CTestCase("Test3 (size: 100, minVal: 10'000'000, maxVal: 100'000'000)", Test3));
-
+    f.AddTest("TestBubbleClassic", TestBubbleClassic);
+    f.AddTest("TestBubbleOptimized", TestBubbleOptimized);
+    f.AddTest("TestInsertion", TestInsertion);
+    f.AddTest("TestSelection", TestSelection);
+    f.AddTest("TestStdSort", TestStdSort);
+    f.AddTest("TestSortedData", TestSortedData);
+    f.AddTest("TestReverseData", TestReverseData);
+    f.AddTest("TestAlmostSortedData", TestAlmostSortedData);
     f.Run();
-
     return 0;
 }

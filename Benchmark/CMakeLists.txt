@@ -14,17 +14,17 @@ set(Benchmark_SRCS
     src/Sorting.h
 )
 
-add_executable(Benchmark
-    ${Benchmark_SRCS}
-)
+add_executable(Benchmark ${Benchmark_SRCS})
 
-# Tests
 set(BenchmarkUT_SRCS
     tests/testMain.cpp
     src/Timer.cpp
     src/Sorting.h
 )
 
-add_executable(BenchmarkUTRunner
-    ${BenchmarkUT_SRCS}
-)
+add_executable(BenchmarkUTRunner ${BenchmarkUT_SRCS})
+
+target_include_directories(Benchmark PRIVATE src)
+target_include_directories(BenchmarkUTRunner PRIVATE src)
+
+add_test(NAME BenchmarkUTRunner COMMAND BenchmarkUTRunner)
