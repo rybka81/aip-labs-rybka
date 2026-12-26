@@ -59,11 +59,13 @@ endif()
 # Библиотека сериализации
 # ---------------------------------------------------------------------------
 set(Serialization_HDRS
+    include/DbSettings.h
     include/HttpServerSettings.h
     include/Serialization.h
 )
 
 set(Serialization_SRCS
+    src/DbSettings.cpp
     src/Serialization.cpp
 )
 

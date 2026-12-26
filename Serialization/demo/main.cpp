@@ -1,8 +1,46 @@
+#include "DbSettings.h"
 #include "HttpServerSettings.h"
 #include "Serialization.h"
 
 #include <filesystem>
 #include <iostream>
+
+namespace
+{
+bool DemonstrateDbSettings()
+{
+    const std::filesystem::path xmlFile = "db_settings.xml";
+    const std::filesystem::path textFile = "db_settings.txt";
+    NDbSettings::SDbSettings settings;
+    settings.host = "db.example.test";
+    settings.port = 6432;
+    settings.user = "reader";
+    settings.timeout = 45;
+
+    if (!NDbSettings::SaveToXml(settings, xmlFile) || !NDbSettings::SaveToText(settings, textFile))
+    {
+        std::cerr << "Failed to write database settings\n";
+        return false;
+    }
+
+    NDbSettings::SDbSettings fromXml;
+    NDbSettings::SDbSettings fromText;
+    if (!NDbSettings::LoadFromXml(fromXml, xmlFile) || !NDbSettings::LoadFromText(fromText, textFile))
+    {
+        std::cerr << "Failed to read database settings\n";
+        return false;
+    }
+
+    std::cout << "DB class version " << NDbSettings::SDbSettings::ArchiveVersion << '\n';
+    std::cout << "XML loaded: " << fromXml.user << '@' << fromXml.host << ':' << fromXml.port
+              << ", timeout=" << fromXml.timeout << " s\n";
+    std::cout << "Text loaded: " << fromText.user << '@' << fromText.host << ':' << fromText.port
+              << ", timeout=" << fromText.timeout << " s\n";
+    std::cout << "XML file: " << std::filesystem::file_size(xmlFile) << " bytes\n";
+    std::cout << "Text file: " << std::filesystem::file_size(textFile) << " bytes\n";
+    return true;
+}
+} // namespace
 
 int main()
 {
@@ -32,5 +70,5 @@ int main()
               << " prefix=" << loaded.prefix
               << " use_ssl=" << std::boolalpha << loaded.use_ssl
               << " timeout_ms=" << loaded.timeout_ms << std::endl;
-    return 0;
+    return DemonstrateDbSettings() ? 0 : 1;
 }
