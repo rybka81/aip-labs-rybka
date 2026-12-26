@@ -6,6 +6,8 @@
 #include <boost/archive/xml_oarchive.hpp>
 
 #include <fstream>
+#include <limits>
+#include <stdexcept>
 #include <utility>
 
 namespace NDbSettings
@@ -45,6 +47,17 @@ bool Load(SDbSettings& settings, const std::filesystem::path& path)
     return true;
 }
 } // namespace
+
+std::uint32_t SDbSettings::MillisecondsFromSeconds(int seconds)
+{
+    constexpr std::uint32_t scale = 1000;
+    if (seconds < 0 ||
+        static_cast<std::uint64_t>(seconds) > std::numeric_limits<std::uint32_t>::max() / scale)
+    {
+        throw std::out_of_range("Legacy timeout cannot be represented in milliseconds");
+    }
+    return static_cast<std::uint32_t>(seconds) * scale;
+}
 
 bool SaveToXml(const SDbSettings& settings, const std::filesystem::path& path)
 {

@@ -15,7 +15,7 @@ bool DemonstrateDbSettings()
     settings.host = "db.example.test";
     settings.port = 6432;
     settings.user = "reader";
-    settings.timeout = 45;
+    settings.timeout_ms = 45250;
     settings.replicas = {"replica-a.example.test", "replica-b.example.test"};
 
     if (!NDbSettings::SaveToXml(settings, xmlFile) || !NDbSettings::SaveToText(settings, textFile))
@@ -34,9 +34,9 @@ bool DemonstrateDbSettings()
 
     std::cout << "DB class version " << NDbSettings::SDbSettings::ArchiveVersion << '\n';
     std::cout << "XML loaded: " << fromXml.user << '@' << fromXml.host << ':' << fromXml.port
-              << ", timeout=" << fromXml.timeout << " s, replicas=" << fromXml.replicas.size() << '\n';
+              << ", timeout=" << fromXml.timeout_ms << " ms, replicas=" << fromXml.replicas.size() << '\n';
     std::cout << "Text loaded: " << fromText.user << '@' << fromText.host << ':' << fromText.port
-              << ", timeout=" << fromText.timeout << " s, replicas=" << fromText.replicas.size() << '\n';
+              << ", timeout=" << fromText.timeout_ms << " ms, replicas=" << fromText.replicas.size() << '\n';
     std::cout << "XML file: " << std::filesystem::file_size(xmlFile) << " bytes\n";
     std::cout << "Text file: " << std::filesystem::file_size(textFile) << " bytes\n";
     return true;

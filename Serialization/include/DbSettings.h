@@ -16,16 +16,18 @@ namespace NDbSettings
 {
 struct SDbSettings
 {
-    static constexpr unsigned ArchiveVersion = 2;
+    static constexpr unsigned ArchiveVersion = 3;
 
     std::string host;
     std::uint16_t port = 5432;
     std::string user;
-    int timeout = 30;
+    std::uint32_t timeout_ms = 30000;
     std::vector<std::string> replicas;
 
 private:
     friend class boost::serialization::access;
+
+    static std::uint32_t MillisecondsFromSeconds(int seconds);
 
     template <class Archive>
     void serialize(Archive& archive, unsigned version)
@@ -38,7 +40,16 @@ private:
         archive & BOOST_SERIALIZATION_NVP(host);
         archive & BOOST_SERIALIZATION_NVP(port);
         archive & BOOST_SERIALIZATION_NVP(user);
-        archive & BOOST_SERIALIZATION_NVP(timeout);
+        if (Archive::is_loading::value && version < 3)
+        {
+            int timeout = 0;
+            archive & BOOST_SERIALIZATION_NVP(timeout);
+            timeout_ms = MillisecondsFromSeconds(timeout);
+        }
+        else
+        {
+            archive & BOOST_SERIALIZATION_NVP(timeout_ms);
+        }
         if (version >= 2)
         {
             archive & BOOST_SERIALIZATION_NVP(replicas);
