@@ -86,6 +86,9 @@ target_link_libraries(Serialization
 
 target_compile_features(Serialization PUBLIC cxx_std_17)
 
+# CMake selects the correct MSVC library for each configuration.
+target_compile_definitions(Serialization PUBLIC BOOST_ALL_NO_LIB)
+
 # ---------------------------------------------------------------------------
 # Тестовый раннер
 # ---------------------------------------------------------------------------

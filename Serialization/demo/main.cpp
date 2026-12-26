@@ -8,7 +8,7 @@ int main()
 {
     const std::filesystem::path filePath = "settings.xml";
 
-    const SHttpServerSettings settings("127.0.0.1", 8080, "/api", true);
+    const SHttpServerSettings settings("127.0.0.1", 8080, "/api", true, 45000);
 
     if (!NSerialization::SaveToXml(settings, filePath))
     {
@@ -30,6 +30,7 @@ int main()
               << "ip=" << loaded.ip
               << " port=" << loaded.port
               << " prefix=" << loaded.prefix
-              << " use_ssl=" << std::boolalpha << loaded.use_ssl << std::endl;
+              << " use_ssl=" << std::boolalpha << loaded.use_ssl
+              << " timeout_ms=" << loaded.timeout_ms << std::endl;
     return 0;
 }

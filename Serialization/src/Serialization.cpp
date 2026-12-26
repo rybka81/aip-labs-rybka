@@ -20,7 +20,8 @@ bool SaveToXml(const SHttpServerSettings& settings, const std::filesystem::path&
         boost::archive::xml_oarchive archive(stream);
         archive << BOOST_SERIALIZATION_NVP(settings);
     }
-    return true;
+    stream.close();
+    return static_cast<bool>(stream);
 }
 
 bool LoadFromXml(SHttpServerSettings& settings, const std::filesystem::path& filePath)
@@ -31,10 +32,12 @@ bool LoadFromXml(SHttpServerSettings& settings, const std::filesystem::path& fil
         return false;
     }
 
+    SHttpServerSettings loaded;
     {
         boost::archive::xml_iarchive archive(stream);
-        archive >> BOOST_SERIALIZATION_NVP(settings);
+        archive >> boost::serialization::make_nvp("settings", loaded);
     }
+    settings = std::move(loaded);
     return true;
 }
 
