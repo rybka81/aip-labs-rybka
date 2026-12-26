@@ -4,22 +4,25 @@
 #include <boost/serialization/access.hpp>
 #include <boost/serialization/nvp.hpp>
 #include <boost/serialization/string.hpp>
+#include <boost/serialization/vector.hpp>
 #include <boost/serialization/version.hpp>
 
 #include <cstdint>
 #include <filesystem>
 #include <string>
+#include <vector>
 
 namespace NDbSettings
 {
 struct SDbSettings
 {
-    static constexpr unsigned ArchiveVersion = 1;
+    static constexpr unsigned ArchiveVersion = 2;
 
     std::string host;
     std::uint16_t port = 5432;
     std::string user;
     int timeout = 30;
+    std::vector<std::string> replicas;
 
 private:
     friend class boost::serialization::access;
@@ -36,6 +39,10 @@ private:
         archive & BOOST_SERIALIZATION_NVP(port);
         archive & BOOST_SERIALIZATION_NVP(user);
         archive & BOOST_SERIALIZATION_NVP(timeout);
+        if (version >= 2)
+        {
+            archive & BOOST_SERIALIZATION_NVP(replicas);
+        }
     }
 };
 
