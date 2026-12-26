@@ -95,6 +95,7 @@ target_compile_definitions(Serialization PUBLIC BOOST_ALL_NO_LIB)
 # Тестовый раннер
 # ---------------------------------------------------------------------------
 set(Serialization_TEST_SRCS
+    test/testDbSettings.cpp
     test/testHttpServerSettings.cpp
 )
 
@@ -132,3 +133,8 @@ target_link_libraries(SerializationDemo
     PRIVATE
         Serialization
 )
+
+if(MSVC)
+    target_compile_options(SerializationDemo PRIVATE /utf-8)
+    target_compile_options(SerializationUTRunner PRIVATE /utf-8)
+endif()

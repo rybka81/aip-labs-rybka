@@ -2,6 +2,7 @@
 
 #include <boost/archive/archive_exception.hpp>
 #include <boost/serialization/access.hpp>
+#include <boost/serialization/map.hpp>
 #include <boost/serialization/nvp.hpp>
 #include <boost/serialization/string.hpp>
 #include <boost/serialization/vector.hpp>
@@ -9,6 +10,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -16,13 +18,14 @@ namespace NDbSettings
 {
 struct SDbSettings
 {
-    static constexpr unsigned ArchiveVersion = 3;
+    static constexpr unsigned ArchiveVersion = 4;
 
     std::string host;
     std::uint16_t port = 5432;
     std::string user;
     std::uint32_t timeout_ms = 30000;
     std::vector<std::string> replicas;
+    std::map<std::string, std::string> options;
 
 private:
     friend class boost::serialization::access;
@@ -53,6 +56,10 @@ private:
         if (version >= 2)
         {
             archive & BOOST_SERIALIZATION_NVP(replicas);
+        }
+        if (version >= 4)
+        {
+            archive & BOOST_SERIALIZATION_NVP(options);
         }
     }
 };

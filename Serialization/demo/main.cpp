@@ -17,6 +17,10 @@ bool DemonstrateDbSettings()
     settings.user = "reader";
     settings.timeout_ms = 45250;
     settings.replicas = {"replica-a.example.test", "replica-b.example.test"};
+    settings.options = {
+        {"application_name", u8"Отчёт <данные> & \"кавычки\" 'тест'"},
+        {"sslmode", "require"},
+    };
 
     if (!NDbSettings::SaveToXml(settings, xmlFile) || !NDbSettings::SaveToText(settings, textFile))
     {
@@ -34,9 +38,11 @@ bool DemonstrateDbSettings()
 
     std::cout << "DB class version " << NDbSettings::SDbSettings::ArchiveVersion << '\n';
     std::cout << "XML loaded: " << fromXml.user << '@' << fromXml.host << ':' << fromXml.port
-              << ", timeout=" << fromXml.timeout_ms << " ms, replicas=" << fromXml.replicas.size() << '\n';
+              << ", timeout=" << fromXml.timeout_ms << " ms, replicas=" << fromXml.replicas.size()
+              << ", options=" << fromXml.options.size() << '\n';
     std::cout << "Text loaded: " << fromText.user << '@' << fromText.host << ':' << fromText.port
-              << ", timeout=" << fromText.timeout_ms << " ms, replicas=" << fromText.replicas.size() << '\n';
+              << ", timeout=" << fromText.timeout_ms << " ms, replicas=" << fromText.replicas.size()
+              << ", options=" << fromText.options.size() << '\n';
     std::cout << "XML file: " << std::filesystem::file_size(xmlFile) << " bytes\n";
     std::cout << "Text file: " << std::filesystem::file_size(textFile) << " bytes\n";
     return true;
