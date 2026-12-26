@@ -84,17 +84,26 @@ target_link_libraries(BoostUT
 # ---------------------------------------------------------------------------
 # Тестовый раннер
 # ---------------------------------------------------------------------------
+add_library(BoostUT_Calendar STATIC include/Calendar.h src/Calendar.cpp)
+target_include_directories(BoostUT_Calendar PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(BoostUT_Calendar PUBLIC Boost::headers)
+
 set(BoostUT_TEST_SRCS
     tests/testTimeUtils.cpp
+    tests/testCalendar.cpp
 )
 
 add_executable(BoostUTRunner
     ${BoostUT_TEST_SRCS}
 )
 
+# Use the library selected by CMake instead of MSVC's Boost auto-link name.
+target_compile_definitions(BoostUTRunner PRIVATE BOOST_ALL_NO_LIB)
+
 target_link_libraries(BoostUTRunner
     PRIVATE
         BoostUT
+        BoostUT_Calendar
         Boost::unit_test_framework
 )
 
